@@ -53,3 +53,4 @@
 
 - 2026-12-06: captured the original Motocare header logo and reused the asset in the website header/footer and admin login/dashboard.
 - 2026-12-06: improved reading comfort across desktop and mobile, raising body copy, form controls, service descriptions, and contact details; replaced the stock About photo with a real Motocare workshop photo.
+- 2026-12-06: added live-server password changes, encrypted TOTP authenticator setup, one-time recovery codes, and session-version invalidation; GitHub Pages keeps these security controls hidden because it has no server-side authentication.

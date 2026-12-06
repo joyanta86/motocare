@@ -77,6 +77,93 @@ function require_admin(): void
 {
     start_secure_session();
     if (empty($_SESSION['admin_user'])) send_json(401, ['error' => 'Sign in required.']);
+    $version = database()->query('SELECT auth_version FROM admin_security WHERE id = 1')->fetchColumn();
+    if ($version === false || (int)$version !== (int)($_SESSION['auth_version'] ?? 0)) {
+        $_SESSION = [];
+        send_json(401, ['error' => 'Your session expired. Sign in again.']);
+    }
+}
+
+function admin_security_row(array $config): array
+{
+    $db = database();
+    $select = $db->prepare('SELECT * FROM admin_security WHERE id = 1');
+    $select->execute();
+    $row = $select->fetch();
+    if ($row) return $row;
+    $insert = $db->prepare('INSERT IGNORE INTO admin_security (id, password_hash, auth_version) VALUES (1, ?, 1)');
+    $insert->execute([(string)$config['admin']['password_hash']]);
+    $select->execute();
+    $row = $select->fetch();
+    if (!$row) send_json(503, ['error' => 'Admin security storage is unavailable.']);
+    return $row;
+}
+
+function encrypt_admin_secret(string $secret, array $config): string
+{
+    $key = (string)($config['security_secret'] ?? '');
+    if (strlen($key) < 32 || !function_exists('openssl_encrypt')) send_json(503, ['error' => 'Admin security encryption is not configured.']);
+    $nonce = random_bytes(12);
+    $tag = '';
+    $cipher = openssl_encrypt($secret, 'aes-256-gcm', hash('sha256', $key, true), OPENSSL_RAW_DATA, $nonce, $tag);
+    if ($cipher === false) send_json(503, ['error' => 'Could not protect the authenticator secret.']);
+    return base64_encode($nonce . $tag . $cipher);
+}
+
+function decrypt_admin_secret(?string $encoded, array $config): ?string
+{
+    if (!$encoded) return null;
+    $raw = base64_decode($encoded, true);
+    $key = (string)($config['security_secret'] ?? '');
+    if ($raw === false || strlen($raw) < 29 || strlen($key) < 32 || !function_exists('openssl_decrypt')) return null;
+    $secret = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', hash('sha256', $key, true), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+    return $secret === false ? null : $secret;
+}
+
+function base32_encode_secret(string $input): string
+{
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $bits = '';
+    foreach (str_split($input) as $char) $bits .= str_pad(decbin(ord($char)), 8, '0', STR_PAD_LEFT);
+    $output = '';
+    foreach (str_split($bits, 5) as $chunk) $output .= $alphabet[bindec(str_pad($chunk, 5, '0'))];
+    return $output;
+}
+
+function base32_decode_secret(string $input): string
+{
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $bits = '';
+    foreach (str_split(strtoupper(rtrim($input, '='))) as $char) {
+        $value = strpos($alphabet, $char);
+        if ($value === false) return '';
+        $bits .= str_pad(decbin($value), 5, '0', STR_PAD_LEFT);
+    }
+    $output = '';
+    foreach (str_split($bits, 8) as $chunk) if (strlen($chunk) === 8) $output .= chr(bindec($chunk));
+    return $output;
+}
+
+function matching_totp_step(string $secret, string $code, ?int $now = null): ?int
+{
+    if (!preg_match('/^\d{6}$/', $code)) return null;
+    $key = base32_decode_secret($secret);
+    if ($key === '') return null;
+    $counter = intdiv($now ?? time(), 30);
+    for ($offset = -1; $offset <= 1; $offset++) {
+        $step = $counter + $offset;
+        $message = pack('N2', intdiv($step, 4294967296), $step % 4294967296);
+        $hash = hash_hmac('sha1', $message, $key, true);
+        $position = ord($hash[19]) & 0x0f;
+        $binary = ((ord($hash[$position]) & 0x7f) << 24) | ((ord($hash[$position + 1]) & 0xff) << 16) | ((ord($hash[$position + 2]) & 0xff) << 8) | (ord($hash[$position + 3]) & 0xff);
+        if (hash_equals(str_pad((string)($binary % 1000000), 6, '0', STR_PAD_LEFT), $code)) return $step;
+    }
+    return null;
+}
+
+function verify_totp(string $secret, string $code, ?int $now = null): bool
+{
+    return matching_totp_step($secret, $code, $now) !== null;
 }
 
 function require_csrf(): void

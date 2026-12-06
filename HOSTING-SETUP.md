@@ -17,9 +17,14 @@ On the `github.io` preview only, a booking is saved in that browser's local stor
 
 1. In Domainhotelli's hosting panel, create a MySQL database and database user. Use the database host shown by that account; do not assume it is `localhost`.
 2. Import `api/schema.sql` in phpMyAdmin.
-3. Copy `api/config.example.php` to `api/config.php` on the PHP host. Fill in the database DSN, database username/password, a new admin ID, a password hash, and a random CSRF secret. Do not copy the Domainhotelli account password into this file.
-4. Use PHP 8.1+ with PDO MySQL enabled. Keep HTTPS enabled so the admin session cookie is secure.
+3. Copy `api/config.example.php` to `api/config.php` on the PHP host. Fill in the database DSN, database username/password, a new admin ID, a password hash, a random CSRF secret, and a separate random `security_secret` (both secrets should be generated with `bin2hex(random_bytes(32))` in PHP). Keep `config.php` outside Git and private from the web. Do not copy the Domainhotelli account password into this file.
+4. Use PHP 8.1+ with PDO MySQL and OpenSSL enabled. Keep HTTPS enabled so the admin session cookie is secure.
 5. Upload the site and `api/` folder to the Domainhotelli web root only after approval. Keep `api/config.php` out of Git; `.gitignore` already excludes it and `api/.htaccess` blocks direct web access.
-6. Verify a customer booking appears in the admin request list, its WhatsApp message opens, status updates persist, and the reply link targets the customer's phone.
+6. The updated `api/schema.sql` adds the `admin_security` table. If the database was created using an older version, import the updated schema before using the updated admin API; the first successful login seeds its password hash from `config.php`.
+7. Verify a customer booking appears in the admin request list, its WhatsApp message opens, status updates persist, and the reply link targets the customer's phone. In the secured admin, test password change, authenticator enrollment, a fresh 2FA login, and one-time recovery codes before launch.
+
+## Admin account protection
+
+The live PHP admin supports a 14-character minimum password change, TOTP authenticator setup, one-time recovery codes, and disabling 2FA after password plus authenticator verification. TOTP secrets are encrypted in MySQL with `security_secret`; losing that configuration secret prevents decrypting enrolled authenticator keys. Save it securely and keep a backup. Password changes and 2FA changes invalidate other admin sessions. GitHub Pages remains an unauthenticated local-only demo; it shows these controls disabled because it cannot run the PHP security API, so it is not the protected admin host.
 
 The Domainhotelli documentation describes database creation and phpMyAdmin access in its [manual transfer guide](https://www.domainhotelli.fi/ohjeet/wordpress/wordpress-sivuston-manuaalinen-siirto-domainhotelliin/) and its [MySQL host guide](https://www.domainhotelli.fi/ohjeet/kotisivut/mysql-palvelimen-osoite/). The account login itself is not needed in Git or in the site code.

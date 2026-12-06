@@ -45,6 +45,13 @@
     'Request status saved.': 'Pyynnön tila tallennettu.', 'Could not update request status.': 'Pyynnön tilaa ei voitu päivittää.',
     'Write a reply for': 'Kirjoita vastaus asiakkaalle', 'Refreshing requests…': 'Päivitetään pyyntöjä…', 'Admin API is not configured on this preview yet.': 'Ylläpidon API:a ei ole vielä määritetty tässä esikatselussa.'
   });
+  Object.assign(adminPhrases, {
+    'Security': 'Tietoturva', '06 / ACCOUNT PROTECTION': '06 / TILIN SUOJAUS', 'Security.': 'Tietoturva.',
+    'Update your admin password and add an authenticator app as a second sign-in step.': 'Vaihda ylläpidon salasana ja lisää tunnistussovellus toiseksi kirjautumisvaiheeksi.',
+    'Change password': 'Vaihda salasana', 'CURRENT PASSWORD': 'NYKYINEN SALASANA', 'NEW PASSWORD (14 CHARACTERS MINIMUM)': 'UUSI SALASANA (VÄHINTÄÄN 14 MERKKIÄ)', 'CONFIRM NEW PASSWORD': 'VAHVISTA UUSI SALASANA', 'Update password': 'Päivitä salasana',
+    'Two-factor authentication': 'Kaksivaiheinen tunnistautuminen', 'Checking account security…': 'Tarkistetaan tilin suojausta…', 'Set up authenticator': 'Ota tunnistussovellus käyttöön', 'CURRENT PASSWORD TO CONFIRM': 'VAHVISTA NYKYISELLÄ SALASANALLA', 'In your authenticator app, add this key manually:': 'Lisää tämä avain tunnistussovellukseen manuaalisesti:', 'Or copy the setup link:': 'Tai kopioi määrityslinkki:', '6-DIGIT AUTHENTICATOR CODE': '6-NUMEROINEN TUNNISTUSKOODI', 'Verify and enable': 'Vahvista ja ota käyttöön',
+    'Save these recovery codes somewhere private. Each works once.': 'Tallenna palautuskoodit turvalliseen paikkaan. Kukin koodi toimii kerran.', 'I saved these codes somewhere safe': 'Olen tallentanut koodit turvalliseen paikkaan', 'Continue': 'Jatka', 'Turn off two-factor authentication': 'Poista kaksivaiheinen tunnistautuminen käytöstä', 'Turn off 2FA': 'Poista 2FA käytöstä', 'AUTHENTICATOR OR RECOVERY CODE': 'TUNNISTUS- TAI PALAUTUSKOODI', '6-digit code or recovery code': '6-numeroinen koodi tai palautuskoodi', 'Security settings loaded.': 'Suojausasetukset ladattu.', 'Two-factor authentication is on.': 'Kaksivaiheinen tunnistautuminen on käytössä.', 'Two-factor authentication is off.': 'Kaksivaiheinen tunnistautuminen ei ole käytössä.', 'Password updated. Other sessions have been signed out.': 'Salasana päivitetty. Muut istunnot on kirjattu ulos.', 'Authenticator is ready. Save the recovery codes now.': 'Tunnistussovellus on valmis. Tallenna palautuskoodit nyt.', 'Two-factor authentication enabled.': 'Kaksivaiheinen tunnistautuminen otettu käyttöön.', 'Two-factor authentication disabled.': 'Kaksivaiheinen tunnistautuminen poistettu käytöstä.', 'The security service is unavailable.': 'Suojauspalvelu ei ole käytettävissä.', 'Start setup again; the temporary setup code expired.': 'Aloita määritys uudelleen. Väliaikainen koodi vanheni.', 'Password or authenticator code is not correct.': 'Salasana tai tunnistuskoodi on väärä.', 'Current password is not correct.': 'Nykyinen salasana on väärä.', 'Use a new password with at least 14 characters and no more than 72 bytes.': 'Käytä vähintään 14 merkin salasanaa, enintään 72 tavua.', 'The new passwords do not match.': 'Uudet salasanat eivät täsmää.', 'That code is not valid. Check your authenticator app and try again.': 'Koodi ei kelpaa. Tarkista tunnistussovelluksesi ja yritä uudelleen.'
+  });
   const originalText = new WeakMap();
   function applyAdminLanguage(language) {
     document.documentElement.lang = language;
@@ -69,7 +76,7 @@
     });
     try { localStorage.setItem('motocare-admin-language', language); } catch {}
   }
-  document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', () => { applyAdminLanguage(button.dataset.adminLang); renderServiceRequests(); }));
+  document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', () => { applyAdminLanguage(button.dataset.adminLang); renderServiceRequests(); if (!pagesPreview && app && !app.hidden) loadSecuritySettings(); }));
   applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   const galleryDefaults = [
     { id: 'moto-photo-01', src: 'Photos/WhatsApp Image 2026-12-05 at 20.45.20.jpeg', altEn: 'Motocare technician changing a Jaguar tire outdoors', altFi: 'Motocaren asentaja vaihtaa Jaguarin rengasta ulkona', captionEn: 'On-site tire change', captionFi: 'Renkaanvaihto asiakkaan luona' },
@@ -98,7 +105,7 @@
   const login = document.querySelector('#admin-login');
   const app = document.querySelector('#admin-app');
   const loginForm = document.querySelector('#login-form');
-  function showApp(authorized) { login.hidden = authorized; app.hidden = !authorized; if (authorized) { fillForms(); renderServices(); renderGallery(); renderReviews(); loadServiceRequests(); } }
+  function showApp(authorized) { login.hidden = authorized; app.hidden = !authorized; if (authorized) { fillForms(); renderServices(); renderGallery(); renderReviews(); loadServiceRequests(); if (!pagesPreview) loadSecuritySettings(); } }
   async function getSession() {
     const response = await fetch(SESSION_API, { credentials: 'same-origin', cache: 'no-store' });
     const result = await response.json();
@@ -117,9 +124,25 @@
       warning.querySelector('span').textContent = finnish
         ? 'Esimerkkivaraukset ja muutokset tallentuvat vain tähän selaimeen. Ne eivät siirry Motocaren omistajan laitteille. Oikeat varaukset vaativat palvelimen käyttöönoton.'
         : 'Demo requests and edits stay in this browser. They do not reach Motocare’s owner devices. Real shared bookings need the server to be set up.';
+      const notice = document.querySelector('#security-preview-note');
+      if (notice) {
+        notice.hidden = false;
+        notice.textContent = finnish
+          ? 'Esikatselussa suojausasetukset ovat vain esittelyä varten. Käytä salasanan vaihtoa ja 2FA:ta vasta PHP-palvelimella HTTPS-yhteyden kautta.'
+          : 'Security settings are shown as a preview only here. Change passwords and enable 2FA only on the PHP host over HTTPS.';
+        const status = document.querySelector('#two-factor-status');
+        if (status) status.textContent = notice.textContent;
+      }
     };
     setPreviewWarning();
     document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', setPreviewWarning));
+    const securityNotice = document.querySelector('#security-preview-note');
+    securityNotice.hidden = false;
+    securityNotice.textContent = localStorage.getItem('motocare-admin-language') === 'fi'
+      ? 'Esikatselussa suojausasetukset ovat vain esittelyä varten. Käytä salasanan vaihtoa ja 2FA:ta vasta PHP-palvelimella HTTPS-yhteyden kautta.'
+      : 'Security settings are shown as a preview only here. Change passwords and enable 2FA only on the PHP host over HTTPS.';
+    document.querySelectorAll('#security-admin input, #security-admin button').forEach((control) => { control.disabled = true; });
+    document.querySelector('#two-factor-status').textContent = securityNotice.textContent;
   } else getSession().then((result) => showApp(Boolean(result.authenticated))).catch(() => {
     showApp(false);
     const error = document.querySelector('#login-error');
@@ -135,8 +158,17 @@
     try {
       if (!csrfToken) await getSession();
       const data = new FormData(loginForm);
-      const response = await fetch(SESSION_API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify({ username: data.get('username'), password: data.get('password') }) });
+      const response = await fetch(SESSION_API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify({ username: data.get('username'), password: data.get('password'), twoFactorCode: data.get('twoFactorCode') }) });
       const result = await response.json();
+      if (result.needsTwoFactor) {
+        const factor = document.querySelector('#login-2fa-field');
+        factor.hidden = false;
+        factor.querySelector('input').required = true;
+        factor.querySelector('input').focus();
+        error.textContent = localStorage.getItem('motocare-admin-language') === 'fi' ? 'Anna tunnistussovelluksen koodi tai kertakäyttöinen palautuskoodi.' : 'Enter an authenticator code or one-time recovery code.';
+        error.hidden = false;
+        return;
+      }
       if (!response.ok) throw new Error(result.error || 'Sign in failed.');
       csrfToken = result.csrfToken || csrfToken;
       loginForm.reset();
@@ -151,6 +183,93 @@
     csrfToken = '';
     showApp(false);
     getSession().catch(() => {});
+  });
+
+  function securityText(en, fi) { return localStorage.getItem('motocare-admin-language') === 'fi' ? fi : en; }
+  async function securityRequest(payload) {
+    const response = await fetch('api/security.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken, Accept: 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'The security service is unavailable.');
+    if (result.csrfToken) csrfToken = result.csrfToken;
+    return result;
+  }
+  async function loadSecuritySettings() {
+    try {
+      const response = await fetch('api/security.php', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'The security service is unavailable.');
+      if (result.csrfToken) csrfToken = result.csrfToken;
+      document.querySelector('#two-factor-status').textContent = result.twoFactorEnabled
+        ? securityText('Two-factor authentication is on.', 'Kaksivaiheinen tunnistautuminen on käytössä.')
+        : securityText('Two-factor authentication is off.', 'Kaksivaiheinen tunnistautuminen ei ole käytössä.');
+      document.querySelector('#two-factor-start').hidden = result.twoFactorEnabled;
+      document.querySelector('#two-factor-start-password').hidden = result.twoFactorEnabled;
+      document.querySelector('#two-factor-disable-form').hidden = !result.twoFactorEnabled;
+    } catch (reason) {
+      document.querySelector('#two-factor-status').textContent = reason.message || securityText('The security service is unavailable.', 'Suojauspalvelu ei ole käytettävissä.');
+      document.querySelector('#two-factor-start').disabled = true;
+      document.querySelector('#password-change-form button').disabled = true;
+    }
+  }
+  document.querySelector('#password-change-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const feedback = document.querySelector('#password-feedback');
+    const values = new FormData(form);
+    try {
+      await securityRequest({ action: 'change_password', currentPassword: values.get('currentPassword'), newPassword: values.get('newPassword'), confirmPassword: values.get('confirmPassword') });
+      form.reset();
+      feedback.textContent = securityText('Password updated. Other sessions have been signed out.', 'Salasana päivitetty. Muut istunnot on kirjattu ulos.');
+    } catch (reason) { feedback.textContent = reason.message; }
+  });
+  document.querySelector('#two-factor-start').addEventListener('click', async () => {
+    const feedback = document.querySelector('#two-factor-feedback');
+    try {
+      const currentPassword = document.querySelector('#two-factor-current-password').value;
+      const result = await securityRequest({ action: 'begin_2fa', currentPassword });
+      document.querySelector('#two-factor-current-password').value = '';
+      document.querySelector('#totp-secret').textContent = result.secret;
+      document.querySelector('#totp-uri').value = result.otpauthUri;
+      document.querySelector('#two-factor-setup').hidden = false;
+      document.querySelector('#two-factor-start').hidden = true;
+      feedback.textContent = '';
+    } catch (reason) { feedback.textContent = reason.message; }
+  });
+  document.querySelector('#two-factor-confirm').addEventListener('click', async () => {
+    const feedback = document.querySelector('#two-factor-feedback');
+    try {
+      const code = document.querySelector('#two-factor-confirm-code').value.trim();
+      const result = await securityRequest({ action: 'confirm_2fa', code });
+      document.querySelector('#two-factor-setup').hidden = true;
+      document.querySelector('#two-factor-confirm-code').value = '';
+      document.querySelector('#totp-secret').textContent = '';
+      document.querySelector('#totp-uri').value = '';
+      document.querySelector('#recovery-codes').textContent = result.recoveryCodes.join('\n');
+      document.querySelector('#recovery-acknowledge').checked = false;
+      document.querySelector('#recovery-done').disabled = true;
+      document.querySelector('#recovery-box').hidden = false;
+      document.querySelector('#two-factor-status').textContent = securityText('Two-factor authentication is on.', 'Kaksivaiheinen tunnistautuminen on käytössä.');
+      document.querySelector('#two-factor-disable-form').hidden = false;
+      document.querySelector('#two-factor-start-password').hidden = true;
+      feedback.textContent = securityText('Authenticator is ready. Save the recovery codes now.', 'Tunnistussovellus on valmis. Tallenna palautuskoodit nyt.');
+    } catch (reason) { feedback.textContent = reason.message; }
+  });
+  document.querySelector('#recovery-acknowledge').addEventListener('change', (event) => { document.querySelector('#recovery-done').disabled = !event.currentTarget.checked; });
+  document.querySelector('#recovery-done').addEventListener('click', () => { document.querySelector('#recovery-box').hidden = true; document.querySelector('#recovery-codes').textContent = ''; });
+  document.querySelector('#two-factor-disable-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const feedback = document.querySelector('#two-factor-feedback');
+    try {
+      await securityRequest({ action: 'disable_2fa', currentPassword: values.get('currentPassword'), code: values.get('code') });
+      form.reset();
+      document.querySelector('#two-factor-status').textContent = securityText('Two-factor authentication is off.', 'Kaksivaiheinen tunnistautuminen ei ole käytössä.');
+      document.querySelector('#two-factor-disable-form').hidden = true;
+      document.querySelector('#two-factor-start-password').hidden = false;
+      document.querySelector('#two-factor-start').hidden = false;
+      feedback.textContent = securityText('Two-factor authentication disabled.', 'Kaksivaiheinen tunnistautuminen poistettu käytöstä.');
+    } catch (reason) { feedback.textContent = reason.message; }
   });
 
   function fillForms() {

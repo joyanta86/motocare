@@ -16,4 +16,6 @@ return [
     ],
     // Generate a unique value with: bin2hex(random_bytes(32))
     'csrf_secret' => 'REPLACE_WITH_RANDOM_SECRET',
+    // Generate a separate value with: bin2hex(random_bytes(32)); protects stored TOTP secrets.
+    'security_secret' => 'REPLACE_WITH_DIFFERENT_RANDOM_SECRET',
 ];
