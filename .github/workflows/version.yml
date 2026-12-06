@@ -29,5 +29,7 @@ jobs:
             echo "${version} already exists; skipping duplicate tag."
             exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "${version}" "${COMMIT_SHA}" -m "Motocare ${version}"
           git push origin "${version}"
