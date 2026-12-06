@@ -5,6 +5,13 @@
   const nav = document.querySelector('.main-nav');
   const menuToggle = document.querySelector('.menu-toggle');
   const whatsappNumber = '358442465036'; // Demo default from the English contact number on the current site.
+  const pagesPreview = location.hostname.toLowerCase().endsWith('github.io');
+  if (pagesPreview) {
+    const helper = document.querySelector('.form-help');
+    if (helper) helper.textContent = document.documentElement.lang === 'fi'
+      ? 'Esikatselu: pyyntö tallentuu vain tähän selaimeen. WhatsApp avautuu; lähetä viesti siellä vain, jos haluat tehdä oikean varauksen.'
+      : 'Preview only: requests stay in this browser. WhatsApp opens; send there only if you intend to make a real booking.';
+  }
 
   function renderGallery() {
     const root = document.querySelector('#public-gallery');
@@ -131,6 +138,12 @@
 
   function setLanguage(language) {
     document.documentElement.lang = language;
+    if (pagesPreview) {
+      const helper = document.querySelector('.form-help');
+      if (helper) helper.textContent = language === 'fi'
+        ? 'Esikatselu: pyyntö tallentuu vain tähän selaimeen. WhatsApp avautuu; lähetä viesti siellä vain, jos haluat tehdä oikean varauksen.'
+        : 'Preview only: requests stay in this browser. WhatsApp opens; send there only if you intend to make a real booking.';
+    }
     document.querySelectorAll('[data-en][data-fi]').forEach((node) => {
       node.innerHTML = node.dataset[language];
     });
@@ -166,9 +179,11 @@
     menuToggle.setAttribute('aria-expanded', 'false');
   }));
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     error.hidden = true;
+    const notice = document.querySelector('#booking-notice');
+    notice.hidden = true;
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const language = document.documentElement.lang;
@@ -179,10 +194,49 @@
       ? { title: 'Hei Motocare! Haluaisin varata ajan:', name: 'Nimi', service: 'Palvelu', date: 'Päivä', time: 'Aika', phone: 'Puhelin' }
       : { title: 'Hi Motocare! I’d like to book an appointment:', name: 'Name', service: 'Service', date: 'Date', time: 'Time', phone: 'Phone' };
     const message = [labels.title, '', `${labels.name}: ${data.get('name')}`, `${labels.service}: ${data.get('service')}`, `${labels.date}: ${date}`, `${labels.time}: ${data.get('time')}`, data.get('phone') ? `${labels.phone}: ${data.get('phone')}` : ''].filter(Boolean).join('\n');
+    const submit = form.querySelector('[type="submit"]');
+    const whatsappTab = window.open('about:blank', '_blank');
+    if (!whatsappTab) {
+      error.textContent = language === 'fi' ? 'Salli ponnahdusikkuna, jotta WhatsApp voi avautua, ja yritä uudelleen.' : 'Allow the WhatsApp tab to open, then try again.';
+      error.hidden = false;
+      return;
+    }
+    whatsappTab.opener = null;
+    submit.disabled = true;
     let businessWhatsapp = whatsappNumber;
     try { businessWhatsapp = (JSON.parse(localStorage.getItem('motocare-site-settings') || '{}').business?.whatsapp || whatsappNumber).replace(/\D/g, '') || whatsappNumber; } catch {}
     const url = `https://wa.me/${businessWhatsapp}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (pagesPreview) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('motocare-demo-requests') || '[]');
+        const phone = String(data.get('phone')).replace(/\D/g, '').replace(/^0/, '358');
+        saved.unshift({ id: globalThis.crypto?.randomUUID?.() || `demo-${Date.now()}`, customer_name: String(data.get('name')).trim(), customer_phone: phone, service_name: String(data.get('service')), requested_date: String(data.get('date')), requested_time: String(data.get('time')), language, status: 'new', created_at: new Date().toISOString() });
+        localStorage.setItem('motocare-demo-requests', JSON.stringify(saved.slice(0, 100)));
+        form.reset();
+        notice.textContent = language === 'fi' ? 'Esikatselupyyntö tallennettiin tähän selaimeen. Lähetä WhatsApp-viesti vain, jos tämä on oikea varaus.' : 'Preview request saved in this browser. Send the WhatsApp message only if this is a real booking.';
+        notice.hidden = false;
+        whatsappTab.location.replace(url);
+      } catch {
+        whatsappTab.close();
+        error.textContent = language === 'fi' ? 'Esikatselupyyntöä ei voitu tallentaa tähän selaimeen.' : 'Could not save this preview request in the browser.';
+        error.hidden = false;
+      } finally { submit.disabled = false; }
+      return;
+    }
+    try {
+      const response = await fetch('api/requests.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: String(data.get('name')).trim(), phone: String(data.get('phone')).trim(), service: String(data.get('service')), date: String(data.get('date')), time: String(data.get('time')), language, consent: data.get('consent') === 'on', website: String(data.get('website') || '') }) });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Could not save your request.');
+      form.reset();
+      notice.textContent = language === 'fi' ? 'Pyyntö tallennettiin. Lähetä vielä viesti avautuvassa WhatsAppissa.' : 'Request saved. Please send the message in the WhatsApp tab that opened.';
+      notice.hidden = false;
+      whatsappTab.location.replace(url);
+    } catch (reason) {
+      whatsappTab.close();
+      error.textContent = language === 'fi' ? 'Pyyntöä ei voitu tallentaa. Yritä hetken kuluttua uudelleen tai soita meille.' : 'We could not save the request. Please try again shortly or call us.';
+      error.hidden = false;
+      console.error('Booking request could not be saved:', reason);
+    } finally { submit.disabled = false; }
   });
 
   const reviewForm = document.querySelector('#review-form');

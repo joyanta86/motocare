@@ -50,3 +50,6 @@
 - Prototype limitation: admin demo credentials are client-side and are not secure authentication; production needs server-side auth and shared persistence.
 - Prototype limitation: gallery changes and uploaded image data are kept in this browser's localStorage; the static demo has a 1.5 MB per-image upload limit.
 - Prototype limitation: Google reviews are not connected without the owner's Place ID/API credentials or Business Profile API access. The demo admin has no authentication and stores review state only in browser localStorage.
+
+- 2026-12-06: captured the original Motocare header logo and reused the asset in the website header/footer and admin login/dashboard.
+- 2026-12-06: improved reading comfort across desktop and mobile, raising body copy, form controls, service descriptions, and contact details; replaced the stock About photo with a real Motocare workshop photo.

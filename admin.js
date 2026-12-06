@@ -2,8 +2,11 @@
   const SETTINGS = 'motocare-site-settings';
   const REVIEWS = 'motocare-reviews';
   const GALLERY = 'motocare-gallery';
-  const USER = 'motocareadmin';
-  const PASS = 'Motocare2026!';
+  const REQUESTS_API = 'api/requests.php';
+  const SESSION_API = 'api/session.php';
+  const pagesPreview = location.hostname.toLowerCase().endsWith('github.io');
+  let csrfToken = '';
+  let serviceRequests = [];
   const adminPhrases = {
     'OWNER ACCESS': 'OMISTAJAN KIRJAUTUMINEN', 'Good to': 'Mukava', 'see you.': 'nähdä sinut.',
     'Sign in to update offers, services, contact details and customer reviews.': 'Kirjaudu sisään päivittääksesi tarjoukset, palvelut, yhteystiedot ja asiakasarvostelut.',
@@ -30,6 +33,18 @@
     'Offers saved in this browser.': 'Tarjoukset tallennettu tähän selaimeen.', 'Services saved in this browser.': 'Palvelut tallennettu tähän selaimeen.', 'Contact details saved in this browser.': 'Yhteystiedot tallennettu tähän selaimeen.',
     'Remove “': 'Poistetaanko “', '” from the service list?': '” palveluluettelosta?'
   };
+  Object.assign(adminPhrases, {
+    'Service': 'Palvelu', 'requests.': 'pyynnöt.', 'Admin sign-in is checked by the website server.': 'Ylläpito tarkistaa kirjautumisen verkkopalvelimella.',
+    'Request management becomes available after the website API and database are configured.': 'Pyyntöjen hallinta avautuu, kun sivuston API ja tietokanta on määritetty.',
+    'Service requests': 'Palvelupyynnöt', 'INCOMING BOOKINGS': 'Saapuneet varaukset', 'Refresh list': 'Päivitä lista',
+    'Bookings saved from the website appear here. Reply opens WhatsApp with a ready-to-edit message.': 'Sivustolta tallennetut varaukset näkyvät täällä. Vastaa WhatsAppissa ja muokkaa viestiä ennen lähettämistä.',
+    'No service requests yet.': 'Palvelupyyntöjä ei vielä ole.', 'Could not load requests. Check the API and database setup.': 'Pyyntöjä ei voitu ladata. Tarkista API:n ja tietokannan asetukset.',
+    'Request service is not configured on this host yet.': 'Pyyntöpalvelua ei ole vielä määritetty palvelimelle.', 'Name': 'Nimi', 'Service': 'Palvelu', 'Requested': 'Toivottu aika', 'Phone': 'Puhelin',
+    'Reply via WhatsApp': 'Vastaa WhatsAppissa', 'New': 'Uusi', 'Contacted': 'Otettu yhteyttä', 'Confirmed': 'Vahvistettu', 'Completed': 'Valmis', 'Cancelled': 'Peruutettu',
+    'WhatsApp opened. Send the message there, then update the status here.': 'WhatsApp avattiin. Lähetä viesti siellä ja päivitä sitten tila täällä.',
+    'Request status saved.': 'Pyynnön tila tallennettu.', 'Could not update request status.': 'Pyynnön tilaa ei voitu päivittää.',
+    'Write a reply for': 'Kirjoita vastaus asiakkaalle', 'Refreshing requests…': 'Päivitetään pyyntöjä…', 'Admin API is not configured on this preview yet.': 'Ylläpidon API:a ei ole vielä määritetty tässä esikatselussa.'
+  });
   const originalText = new WeakMap();
   function applyAdminLanguage(language) {
     document.documentElement.lang = language;
@@ -54,7 +69,7 @@
     });
     try { localStorage.setItem('motocare-admin-language', language); } catch {}
   }
-  document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', () => applyAdminLanguage(button.dataset.adminLang)));
+  document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', () => { applyAdminLanguage(button.dataset.adminLang); renderServiceRequests(); }));
   applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   const galleryDefaults = [
     { id: 'moto-photo-01', src: 'Photos/WhatsApp Image 2026-12-05 at 20.45.20.jpeg', altEn: 'Motocare technician changing a Jaguar tire outdoors', altFi: 'Motocaren asentaja vaihtaa Jaguarin rengasta ulkona', captionEn: 'On-site tire change', captionFi: 'Renkaanvaihto asiakkaan luona' },
@@ -83,17 +98,60 @@
   const login = document.querySelector('#admin-login');
   const app = document.querySelector('#admin-app');
   const loginForm = document.querySelector('#login-form');
-  const sessionKey = 'motocare-admin-session';
-  function showApp(authorized) { login.hidden = authorized; app.hidden = !authorized; if (authorized) { fillForms(); renderServices(); renderGallery(); renderReviews(); } }
-  showApp(sessionStorage.getItem(sessionKey) === 'yes');
-  loginForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(loginForm);
-    const valid = data.get('username') === USER && data.get('password') === PASS;
-    document.querySelector('#login-error').hidden = valid;
-    if (valid) { sessionStorage.setItem(sessionKey, 'yes'); showApp(true); }
+  function showApp(authorized) { login.hidden = authorized; app.hidden = !authorized; if (authorized) { fillForms(); renderServices(); renderGallery(); renderReviews(); loadServiceRequests(); } }
+  async function getSession() {
+    const response = await fetch(SESSION_API, { credentials: 'same-origin', cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Admin service is unavailable.');
+    csrfToken = result.csrfToken || '';
+    return result;
+  }
+  if (pagesPreview) {
+    window.setTimeout(() => showApp(true), 0);
+    login.remove();
+    document.querySelector('#logout').hidden = true;
+    const warning = document.querySelector('.demo-warning');
+    const setPreviewWarning = () => {
+      const finnish = localStorage.getItem('motocare-admin-language') === 'fi';
+      warning.querySelector('strong').textContent = finnish ? 'Esikatselu — vain tämä selain' : 'Preview only — this browser';
+      warning.querySelector('span').textContent = finnish
+        ? 'Esimerkkivaraukset ja muutokset tallentuvat vain tähän selaimeen. Ne eivät siirry Motocaren omistajan laitteille. Oikeat varaukset vaativat palvelimen käyttöönoton.'
+        : 'Demo requests and edits stay in this browser. They do not reach Motocare’s owner devices. Real shared bookings need the server to be set up.';
+    };
+    setPreviewWarning();
+    document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', setPreviewWarning));
+  } else getSession().then((result) => showApp(Boolean(result.authenticated))).catch(() => {
+    showApp(false);
+    const error = document.querySelector('#login-error');
+    error.textContent = localStorage.getItem('motocare-admin-language') === 'fi' ? 'Ylläpidon API:a ei ole vielä määritetty tässä esikatselussa.' : 'Admin API is not configured on this preview yet.';
+    error.hidden = false;
   });
-  document.querySelector('#logout').addEventListener('click', () => { sessionStorage.removeItem(sessionKey); showApp(false); });
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = loginForm.querySelector('button[type="submit"]');
+    const error = document.querySelector('#login-error');
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      if (!csrfToken) await getSession();
+      const data = new FormData(loginForm);
+      const response = await fetch(SESSION_API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify({ username: data.get('username'), password: data.get('password') }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Sign in failed.');
+      csrfToken = result.csrfToken || csrfToken;
+      loginForm.reset();
+      showApp(true);
+    } catch (reason) {
+      error.textContent = reason.message || 'Could not sign in. Check the server setup and try again.';
+      error.hidden = false;
+    } finally { button.disabled = false; }
+  });
+  document.querySelector('#logout').addEventListener('click', async () => {
+    try { await fetch(SESSION_API, { method: 'DELETE', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrfToken } }); } catch {}
+    csrfToken = '';
+    showApp(false);
+    getSession().catch(() => {});
+  });
 
   function fillForms() {
     const values = { 'popup-enabled': state.offers.popupEnabled, 'popup-title-en': state.offers.popupTitleEn, 'popup-title-fi': state.offers.popupTitleFi, 'popup-text-en': state.offers.popupTextEn, 'popup-text-fi': state.offers.popupTextFi, 'popup-cta-en': state.offers.popupCtaEn, 'popup-cta-fi': state.offers.popupCtaFi, 'ticker-enabled': state.offers.tickerEnabled, 'ticker-en': state.offers.tickerEn, 'ticker-fi': state.offers.tickerFi, address: state.business.address, city: state.business.city, phone: state.business.phone, email: state.business.email, 'hours-en': state.business.hoursEn, 'hours-fi': state.business.hoursFi, 'hours-sun-en': state.business.hoursSunEn || defaults.business.hoursSunEn, 'hours-sun-fi': state.business.hoursSunFi || defaults.business.hoursSunFi, 'maps-url': state.business.mapsUrl, whatsapp: state.business.whatsapp };
@@ -180,6 +238,105 @@
 
   const tabs = [...document.querySelectorAll('.admin-tab')]; let reviewView = 'pending';
   function readReviews() { try { const items = JSON.parse(localStorage.getItem(REVIEWS) || '[]'); return Array.isArray(items) ? items.filter((item) => item && item.id && item.status) : []; } catch { return []; } }
+  const requestRoot = document.querySelector('#service-request-list');
+  const requestFeedback = document.querySelector('#requests-feedback');
+  const requestLanguage = () => localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en';
+  const requestCopy = (key, en, fi) => requestLanguage() === 'fi' ? (adminPhrases[key] || fi) : en;
+  function setRequestFeedback(key, en, fi) { requestFeedback.textContent = requestCopy(key, en, fi); }
+  async function loadServiceRequests() {
+    if (pagesPreview) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('motocare-demo-requests') || '[]');
+        serviceRequests = Array.isArray(saved) ? saved : [];
+        renderServiceRequests();
+        requestFeedback.textContent = '';
+      } catch {
+        requestRoot.replaceChildren();
+        requestFeedback.textContent = requestLanguage() === 'fi' ? 'Esikatselupyyntöjä ei voitu ladata.' : 'Could not load preview requests.';
+      }
+      return;
+    }
+    setRequestFeedback('Refreshing requests…', 'Refreshing requests…', 'Päivitetään pyyntöjä…');
+    try {
+      const response = await fetch(`${REQUESTS_API}?_=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not load requests. Check the API and database setup.');
+      serviceRequests = Array.isArray(result.requests) ? result.requests : [];
+      renderServiceRequests();
+      requestFeedback.textContent = '';
+    } catch (reason) {
+      requestRoot.replaceChildren();
+      setRequestFeedback('Could not load requests. Check the API and database setup.', 'Could not load requests. Check the API and database setup.', 'Pyyntöjä ei voitu ladata. Tarkista API:n ja tietokannan asetukset.');
+    }
+  }
+  function renderServiceRequests() {
+    if (!requestRoot) return;
+    const language = requestLanguage();
+    if (!serviceRequests.length) {
+      const empty = document.createElement('p'); empty.className = 'request-empty';
+      empty.textContent = requestCopy('No service requests yet.', 'No service requests yet.', 'Palvelupyyntöjä ei vielä ole.');
+      requestRoot.replaceChildren(empty); return;
+    }
+    const statusNames = language === 'fi'
+      ? { new: 'Uusi', contacted: 'Otettu yhteyttä', confirmed: 'Vahvistettu', completed: 'Valmis', cancelled: 'Peruutettu' }
+      : { new: 'New', contacted: 'Contacted', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' };
+    const fragment = document.createDocumentFragment();
+    serviceRequests.forEach((request) => {
+      const card = document.createElement('article'); card.className = 'request-card'; card.dataset.status = request.status;
+      const details = document.createElement('div');
+      const heading = document.createElement('h3'); heading.textContent = request.customer_name;
+      const service = document.createElement('p'); service.textContent = request.service_name;
+      const meta = document.createElement('div'); meta.className = 'request-meta';
+      const date = document.createElement('time');
+      const requested = new Date(`${request.requested_date}T12:00:00`);
+      date.textContent = `${language === 'fi' ? 'Toivottu aika' : 'Requested'}: ${requested.toLocaleDateString(language === 'fi' ? 'fi-FI' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${request.requested_time}`;
+      const phone = document.createElement('a'); phone.href = `tel:+${request.customer_phone}`; phone.textContent = `+${request.customer_phone}`;
+      const created = document.createElement('time'); created.dateTime = request.created_at;
+      created.textContent = new Date(String(request.created_at).replace(' ', 'T')).toLocaleString(language === 'fi' ? 'fi-FI' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+      meta.append(date, phone, created);
+      const status = document.createElement('p'); status.className = 'request-status'; status.textContent = `${language === 'fi' ? 'Tila' : 'Status'}: ${statusNames[request.status] || statusNames.new}`;
+      details.append(heading, service, meta, status);
+
+      const tools = document.createElement('div'); tools.className = 'request-tools';
+      const reply = document.createElement('textarea'); reply.maxLength = 1000; reply.setAttribute('aria-label', `${language === 'fi' ? 'Vastaus asiakkaalle' : 'Reply to'} ${request.customer_name}`);
+      reply.placeholder = `${language === 'fi' ? 'Kirjoita vastaus' : 'Write a reply'}…`;
+      reply.value = language === 'fi' ? `Hei ${request.customer_name}! Kiitos yhteydenotostasi. ` : `Hi ${request.customer_name}! Thanks for your request. `;
+      const actions = document.createElement('div'); actions.className = 'request-actions';
+      const replyButton = document.createElement('button'); replyButton.type = 'button'; replyButton.className = 'request-reply'; replyButton.textContent = language === 'fi' ? 'Vastaa WhatsAppissa' : 'Reply via WhatsApp';
+      replyButton.addEventListener('click', () => {
+        const url = `https://wa.me/${encodeURIComponent(request.customer_phone)}?text=${encodeURIComponent(reply.value.trim())}`;
+        const opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (opened) setRequestFeedback('WhatsApp opened. Send the message there, then update the status here.', 'WhatsApp opened. Send the message there, then update the status here.', 'WhatsApp avattiin. Lähetä viesti siellä ja päivitä sitten tila täällä.');
+      });
+      const select = document.createElement('select'); select.setAttribute('aria-label', language === 'fi' ? 'Päivitä pyynnön tila' : 'Update request status');
+      Object.entries(statusNames).forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; select.append(option); });
+      select.value = statusNames[request.status] ? request.status : 'new';
+      select.addEventListener('change', async () => {
+        if (pagesPreview) {
+          request.status = select.value;
+          localStorage.setItem('motocare-demo-requests', JSON.stringify(serviceRequests));
+          card.dataset.status = request.status;
+          status.textContent = `${language === 'fi' ? 'Tila' : 'Status'}: ${statusNames[request.status]}`;
+          requestFeedback.textContent = requestLanguage() === 'fi' ? 'Pyynnön tila tallennettu tähän selaimeen.' : 'Request status saved in this browser.';
+          return;
+        }
+        select.disabled = true;
+        try {
+          const response = await fetch(REQUESTS_API, { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify({ id: request.id, status: select.value }) });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not update request status.');
+          request.status = select.value; card.dataset.status = request.status; status.textContent = `${language === 'fi' ? 'Tila' : 'Status'}: ${statusNames[request.status]}`;
+          setRequestFeedback('Request status saved.', 'Request status saved.', 'Pyynnön tila tallennettu.');
+        } catch { select.value = request.status; setRequestFeedback('Could not update request status.', 'Could not update request status.', 'Pyynnön tilaa ei voitu päivittää.'); }
+        finally { select.disabled = false; }
+      });
+      actions.append(replyButton, select); tools.append(reply, actions); card.append(details, tools); fragment.append(card);
+    });
+    requestRoot.replaceChildren(fragment);
+  }
+  document.querySelector('#requests-refresh').addEventListener('click', loadServiceRequests);
+  window.setInterval(() => { if (!app.hidden) loadServiceRequests(); }, 45000);
+
   function renderReviews() {
     const all = readReviews();
     const counts = { pending: all.filter((x) => x.status === 'pending').length, approved: all.filter((x) => x.status === 'approved').length, removed: all.filter((x) => x.status === 'removed').length };
