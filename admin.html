@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#191b19">
+  <title>Motocare · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <section class="admin-login" id="admin-login">
+    <a class="brand" href="index.html"><span class="brand-mark">M</span><span>MOTO<span class="brand-orange">CARE</span><small>ADMIN</small></span></a>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>OWNER ACCESS</p><h1>Good to<br><em>see you.</em></h1>
+    <p class="login-copy">Sign in to update offers, services, contact details and customer reviews.</p>
+    <form id="login-form"><label class="field"><span>USER ID</span><input name="username" autocomplete="username" required placeholder="Admin user ID"></label><label class="field"><span>PASSWORD</span><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></label><button class="button button-dark" type="submit">Open admin <b>↗</b></button><p class="login-error" id="login-error" hidden>That user ID or password is not correct.</p></form>
+    <p class="login-hint">Demo access: <strong>motocareadmin</strong> / <strong>Motocare2026!</strong></p>
+    <p class="login-warning">Prototype access only. This static demo does not provide production security.</p>
+  </section>
+  <div id="admin-app" hidden>
+    <div class="topline"><span>MOTOCARE · OWNER DESK</span><button class="admin-logout" id="logout">Sign out ↗</button></div>
+    <header class="admin-header"><a class="brand" href="index.html"><span class="brand-mark">M</span><span>MOTO<span class="brand-orange">CARE</span><small>OWNER DESK</small></span></a><a class="text-link" href="index.html"><span>View site</span><b>↗</b></a></header>
+    <main class="admin-main" id="admin-main">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>MOTOCARE / ADMIN</p>
+      <div class="admin-title-row"><div><h1>Owner<br><em>desk.</em></h1><p>Keep the useful details current. Changes in this prototype save in this browser.</p></div><div class="queue-stat"><strong id="pending-count">0</strong><span>REVIEWS TO CHECK</span></div></div>
+      <div class="demo-warning"><strong>Prototype admin — browser storage only</strong><span>Site content and reviews are stored in this browser. Live multi-device updates need a secured server and database.</span></div>
+      <nav class="admin-nav" aria-label="Admin sections"><a href="#offers">Offers & news</a><a href="#services-admin">Services</a><a href="#gallery-admin">Gallery</a><a href="#business-details">Contact & location</a><a href="#reviews-admin">Reviews</a></nav>
+
+      <section class="admin-section" id="offers"><div class="admin-section-head"><div><p class="eyebrow">01 / PROMOS</p><h2>Offers & <em>news.</em></h2></div><button class="admin-save" data-save="offers">Save offers</button></div>
+        <div class="admin-card"><label class="admin-check"><input id="popup-enabled" type="checkbox"><span>Show a new offer popup on the website</span></label><div class="admin-form-grid"><label class="field"><span>POPUP TITLE (ENGLISH)</span><input id="popup-title-en" maxlength="90"></label><label class="field"><span>POPUP TITLE (FINNISH)</span><input id="popup-title-fi" maxlength="90"></label><label class="field"><span>POPUP MESSAGE (ENGLISH)</span><textarea id="popup-text-en" rows="3" maxlength="240"></textarea></label><label class="field"><span>POPUP MESSAGE (FINNISH)</span><textarea id="popup-text-fi" rows="3" maxlength="240"></textarea></label><label class="field"><span>BUTTON LABEL (ENGLISH)</span><input id="popup-cta-en" maxlength="35"></label><label class="field"><span>BUTTON LABEL (FINNISH)</span><input id="popup-cta-fi" maxlength="35"></label></div>
+        <hr><label class="admin-check"><input id="ticker-enabled" type="checkbox"><span>Show scrolling news / offers strip</span></label><div class="admin-form-grid"><label class="field"><span>SCROLLING MESSAGE (ENGLISH)</span><input id="ticker-en" maxlength="180"></label><label class="field"><span>SCROLLING MESSAGE (FINNISH)</span><input id="ticker-fi" maxlength="180"></label></div></div>
+      </section>
+
+      <section class="admin-section" id="services-admin"><div class="admin-section-head"><div><p class="eyebrow">02 / WHAT YOU DO</p><h2>Services.</h2></div><button class="admin-save" data-save="services">Save services</button></div><div id="service-editor" class="service-editor"></div></section>
+
+      <section class="admin-section" id="gallery-admin"><div class="admin-section-head"><div><p class="eyebrow">03 / WORKSHOP PHOTOS</p><h2>Gallery.</h2></div></div><div class="admin-card gallery-add-card"><label class="field"><span>ADD A PHOTO (JPEG, PNG OR WEBP · MAX 1.5 MB)</span><input id="gallery-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="gallery-feedback" id="gallery-feedback" role="status">New photos are saved in this browser and appear on the website gallery.</p></div><div id="gallery-editor" class="gallery-editor"></div></section>
+
+      <section class="admin-section" id="business-details"><div class="admin-section-head"><div><p class="eyebrow">04 / WHERE TO FIND YOU</p><h2>Contact & <em>location.</em></h2></div><button class="admin-save" data-save="business">Save details</button></div>
+        <div class="admin-card"><div class="admin-form-grid"><label class="field"><span>STREET ADDRESS</span><input id="address"></label><label class="field"><span>POSTAL CODE & CITY</span><input id="city"></label><label class="field"><span>PHONE</span><input id="phone" type="tel"></label><label class="field"><span>EMAIL</span><input id="email" type="email"></label><label class="field"><span>OPENING HOURS (ENGLISH)</span><input id="hours-en"></label><label class="field"><span>OPENING HOURS (FINNISH)</span><input id="hours-fi"></label><label class="field"><span>SUNDAY HOURS (ENGLISH)</span><input id="hours-sun-en"></label><label class="field"><span>SUNNUNTAI (SUOMEKSI)</span><input id="hours-sun-fi"></label><label class="field"><span>GOOGLE MAPS LINK</span><input id="maps-url" type="url"></label><label class="field"><span>WHATSAPP NUMBER (COUNTRY CODE, DIGITS ONLY)</span><input id="whatsapp" inputmode="numeric"></label></div></div>
+      </section>
+
+      <section class="admin-section" id="reviews-admin"><div class="admin-section-head"><div><p class="eyebrow">05 / CUSTOMER WORDS</p><h2>Reviews.</h2></div></div>
+        <div class="admin-tabs" role="tablist"><button class="admin-tab active" data-view="pending" role="tab" aria-selected="true">Needs approval <b id="tab-pending-count">0</b></button><button class="admin-tab" data-view="approved" role="tab" aria-selected="false">Published <b id="tab-approved-count">0</b></button><button class="admin-tab" data-view="removed" role="tab" aria-selected="false">Denied <b id="tab-removed-count">0</b></button></div><section class="review-queue" id="review-queue" aria-live="polite"></section>
+      </section>
+      <footer class="admin-footer"><span>Motocare · Owner desk</span><button class="reset-demo" id="reset-demo" type="button">Clear all demo reviews</button></footer>
+    </main>
+  </div>
+</body>
+</html>
