@@ -4,6 +4,58 @@
   const GALLERY = 'motocare-gallery';
   const USER = 'motocareadmin';
   const PASS = 'Motocare2026!';
+  const adminPhrases = {
+    'OWNER ACCESS': 'OMISTAJAN KIRJAUTUMINEN', 'Good to': 'Mukava', 'see you.': 'nähdä sinut.',
+    'Sign in to update offers, services, contact details and customer reviews.': 'Kirjaudu sisään päivittääksesi tarjoukset, palvelut, yhteystiedot ja asiakasarvostelut.',
+    'USER ID': 'KÄYTTÄJÄTUNNUS', 'PASSWORD': 'SALASANA', 'Admin user ID': 'Ylläpidon käyttäjätunnus', 'Open admin': 'Avaa ylläpito',
+    'That user ID or password is not correct.': 'Käyttäjätunnus tai salasana on väärä.', 'Demo access:': 'Esimerkkitunnukset:',
+    'Prototype access only. This static demo does not provide production security.': 'Vain prototyyppikäyttöön. Tämä staattinen demo ei tarjoa tuotantotason tietoturvaa.',
+    'Sign out': 'Kirjaudu ulos', 'View site': 'Näytä sivusto', 'MOTOCARE / ADMIN': 'MOTOCARE / YLLÄPITO', 'OWNER DESK': 'OMISTAJAN HALLINTA', 'MOTOCARE · OWNER DESK': 'MOTOCARE · OMISTAJAN HALLINTA',
+    'Owner': 'Omistajan', 'desk.': 'hallinta.', 'Keep the useful details current. Changes in this prototype save in this browser.': 'Pidä tärkeät tiedot ajan tasalla. Tämän prototyypin muutokset tallentuvat tähän selaimeen.',
+    'REVIEWS TO CHECK': 'TARKISTETTAVAT ARVOSTELUT', 'Prototype admin â€” browser storage only': 'Ylläpidon prototyyppi — tallennus selaimessa',
+    'Prototype admin — browser storage only': 'Ylläpidon prototyyppi — tallennus selaimessa',
+    'Site content and reviews are stored in this browser. Live multi-device updates need a secured server and database.': 'Sivuston sisältö ja arvostelut tallentuvat tähän selaimeen. Usean laitteen reaaliaikaiset päivitykset vaativat suojatun palvelimen ja tietokannan.',
+    'Admin sections': 'Ylläpidon osiot', 'Offers & news': 'Tarjoukset ja uutiset', 'Services': 'Palvelut', 'Gallery': 'Galleria', 'Contact & location': 'Yhteystiedot ja sijainti', 'Reviews': 'Arvostelut',
+    '01 / PROMOS': '01 / TARJOUKSET', 'Offers &': 'Tarjoukset ja', 'news.': 'uutiset.', 'Save offers': 'Tallenna tarjoukset', 'Show a new offer popup on the website': 'Näytä uusi tarjous ponnahdusikkunassa sivustolla',
+    'POPUP TITLE (ENGLISH)': 'PONNAHDUSIKKUNAN OTSIKKO (ENGLANTI)', 'POPUP TITLE (FINNISH)': 'PONNAHDUSIKKUNAN OTSIKKO (SUOMI)', 'POPUP MESSAGE (ENGLISH)': 'PONNAHDUSVIESTI (ENGLANTI)', 'POPUP MESSAGE (FINNISH)': 'PONNAHDUSVIESTI (SUOMI)',
+    'BUTTON LABEL (ENGLISH)': 'PAINIKKEEN TEKSTI (ENGLANTI)', 'BUTTON LABEL (FINNISH)': 'PAINIKKEEN TEKSTI (SUOMI)', 'Show scrolling news / offers strip': 'Näytä vierivä uutis- ja tarjouspalkki', 'SCROLLING MESSAGE (ENGLISH)': 'VIERIVÄ VIESTI (ENGLANTI)', 'SCROLLING MESSAGE (FINNISH)': 'VIERIVÄ VIESTI (SUOMI)',
+    '02 / WHAT YOU DO': '02 / PALVELUT', 'Save services': 'Tallenna palvelut', 'Show this service on the website': 'Näytä tämä palvelu sivustolla', 'Remove service': 'Poista palvelu',
+    'NAME (ENGLISH)': 'NIMI (ENGLANTI)', 'NIMI (SUOMI)': 'NIMI (SUOMI)', 'DESCRIPTION (ENGLISH)': 'KUVAUS (ENGLANTI)', 'KUVAUS (SUOMI)': 'KUVAUS (SUOMI)', 'PRICE (ENGLISH, E.G. €30 OR ASK FOR QUOTE)': 'HINTA (ENGLANTI, ESIM. €30 TAI PYYDÄ TARJOUS)', 'HINTA (SUOMEKSI)': 'HINTA (SUOMEKSI)',
+    '03 / WORKSHOP PHOTOS': '03 / KORJAAMOKUVAT', 'ADD A PHOTO (JPEG, PNG OR WEBP · MAX 1.5 MB)': 'LISÄÄ KUVA (JPEG, PNG TAI WEBP · ENINT. 1,5 MB)',
+    'New photos are saved in this browser and appear on the website gallery.': 'Uudet kuvat tallentuvat tähän selaimeen ja näkyvät sivuston galleriassa.', 'IMAGE DESCRIPTION (ENGLISH)': 'KUVAN KUVAUS (ENGLANTI)', 'KUVAN KUVAUS (SUOMI)': 'KUVAN KUVAUS (SUOMI)', 'CAPTION (ENGLISH)': 'KUVATEKSTI (ENGLANTI)', 'KUVATEKSTI (SUOMI)': 'KUVATEKSTI (SUOMI)', 'Replace image': 'Vaihda kuva', 'Save caption': 'Tallenna kuvateksti', 'Delete photo': 'Poista kuva', 'PHOTO': 'KUVA',
+    '04 / WHERE TO FIND YOU': '04 / SIJAINTI', 'Contact &': 'Yhteystiedot ja', 'location.': 'sijainti.', 'Save details': 'Tallenna tiedot', 'STREET ADDRESS': 'KATUOSOITE', 'POSTAL CODE & CITY': 'POSTINUMERO JA KAUPUNKI', 'PHONE': 'PUHELIN', 'EMAIL': 'SÄHKÖPOSTI',
+    'OPENING HOURS (ENGLISH)': 'AUKIOLOAJAT (ENGLANTI)', 'OPENING HOURS (FINNISH)': 'AUKIOLOAJAT (SUOMI)', 'SUNDAY HOURS (ENGLISH)': 'SUNNUNTAIN AUKIOLOAJAT (ENGLANTI)', 'SUNNUNTAI (SUOMEKSI)': 'SUNNUNTAI (SUOMEKSI)', 'GOOGLE MAPS LINK': 'GOOGLE MAPS -LINKKI', 'WHATSAPP NUMBER (COUNTRY CODE, DIGITS ONLY)': 'WHATSAPP-NUMERO (MAATUNNUS, VAIN NUMEROT)',
+    '05 / CUSTOMER WORDS': '05 / ASIAKASPALAUTTEET', 'Needs approval': 'Odottaa hyväksyntää', 'Published': 'Julkaistu', 'Denied': 'Hylätty', 'No reviews waiting.': 'Ei odottavia arvosteluja.', 'No published reviews yet.': 'Ei vielä julkaistuja arvosteluja.', 'No denied reviews.': 'Ei hylättyjä arvosteluja.', 'New customer reviews will appear here before they go live.': 'Uudet asiakasarvostelut näkyvät täällä ennen julkaisua.', 'Approve': 'Hyväksy', 'Unpublish': 'Poista julkaisu', 'Deny': 'Hylkää', 'Delete': 'Poista',
+    'Motocare · Owner desk': 'Motocare · Ylläpito', 'Clear all demo reviews': 'Tyhjennä kaikki esimerkkipalautteet',
+    'Offers saved in this browser.': 'Tarjoukset tallennettu tähän selaimeen.', 'Services saved in this browser.': 'Palvelut tallennettu tähän selaimeen.', 'Contact details saved in this browser.': 'Yhteystiedot tallennettu tähän selaimeen.',
+    'Remove “': 'Poistetaanko “', '” from the service list?': '” palveluluettelosta?'
+  };
+  const originalText = new WeakMap();
+  function applyAdminLanguage(language) {
+    document.documentElement.lang = language;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+      const source = originalText.get(node);
+      const trimmed = source.trim();
+      const translated = language === 'fi' ? (adminPhrases[trimmed] || trimmed) : trimmed;
+      node.nodeValue = source.replace(trimmed, translated);
+    }
+    document.querySelectorAll('[placeholder]').forEach((input) => {
+      if (!input.dataset.placeholderEn) input.dataset.placeholderEn = input.placeholder;
+      const en = input.dataset.placeholderEn;
+      input.placeholder = language === 'fi' ? ({ 'Password': 'Salasana', 'Admin user ID': 'Ylläpidon käyttäjätunnus' }[en] || en) : en;
+    });
+    document.querySelectorAll('[data-admin-lang]').forEach((button) => {
+      const active = button.dataset.adminLang === language;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    try { localStorage.setItem('motocare-admin-language', language); } catch {}
+  }
+  document.querySelectorAll('[data-admin-lang]').forEach((button) => button.addEventListener('click', () => applyAdminLanguage(button.dataset.adminLang)));
+  applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   const galleryDefaults = [
     { id: 'moto-photo-01', src: 'Photos/WhatsApp Image 2026-12-05 at 20.45.20.jpeg', altEn: 'Motocare technician changing a Jaguar tire outdoors', altFi: 'Motocaren asentaja vaihtaa Jaguarin rengasta ulkona', captionEn: 'On-site tire change', captionFi: 'Renkaanvaihto asiakkaan luona' },
     { id: 'moto-photo-02', src: 'Photos/WhatsApp Image 2026-12-05 at 20.45.49.jpeg', altEn: 'Motocare technician working on a Toyota wheel', altFi: 'Motocaren asentaja työskentelee Toyotan renkaan parissa', captionEn: 'Seasonal wheel swap', captionFi: 'Kausirenkaiden vaihto' },
@@ -26,6 +78,7 @@
   state.offers = { ...defaults.offers, ...(state.offers || {}) };
   state.business = { ...defaults.business, ...(state.business || {}) };
   state.services = Array.isArray(state.services) ? state.services : structuredClone(defaults.services);
+  state.services = state.services.filter((service) => service && typeof service === 'object').map((service) => ({ priceEn: 'Ask for quote', priceFi: 'Pyydä tarjous', ...service }));
 
   const login = document.querySelector('#admin-login');
   const app = document.querySelector('#admin-app');
@@ -66,11 +119,13 @@
     const root = document.querySelector('#service-editor'); root.replaceChildren();
     state.services.forEach((service, index) => {
       const card = document.createElement('article'); card.className = 'admin-card service-edit-card';
-      card.innerHTML = `<div class="service-edit-head"><span class="service-index">${String(index + 1).padStart(2, '0')}</span><label class="admin-check"><input type="checkbox" data-key="visible" ${service.visible ? 'checked' : ''}><span>Show this service on the website</span></label></div>
-        <div class="admin-form-grid"><label class="field"><span>NAME (ENGLISH)</span><input data-key="en" maxlength="70"></label><label class="field"><span>NIMI (SUOMI)</span><input data-key="fi" maxlength="70"></label><label class="field"><span>DESCRIPTION (ENGLISH)</span><textarea data-key="descEn" rows="3" maxlength="500"></textarea></label><label class="field"><span>KUVAUS (SUOMI)</span><textarea data-key="descFi" rows="3" maxlength="500"></textarea></label></div>`;
+      card.innerHTML = `<div class="service-edit-head"><span class="service-index">${String(index + 1).padStart(2, '0')}</span><label class="admin-check"><input type="checkbox" data-key="visible" ${service.visible ? 'checked' : ''}><span>Show this service on the website</span></label><button class="service-remove" type="button">Remove service</button></div>
+        <div class="admin-form-grid"><label class="field"><span>NAME (ENGLISH)</span><input data-key="en" maxlength="70"></label><label class="field"><span>NIMI (SUOMI)</span><input data-key="fi" maxlength="70"></label><label class="field"><span>DESCRIPTION (ENGLISH)</span><textarea data-key="descEn" rows="3" maxlength="500"></textarea></label><label class="field"><span>KUVAUS (SUOMI)</span><textarea data-key="descFi" rows="3" maxlength="500"></textarea></label><label class="field"><span>PRICE (ENGLISH, E.G. €30 OR ASK FOR QUOTE)</span><input data-key="priceEn" maxlength="50"></label><label class="field"><span>HINTA (SUOMEKSI)</span><input data-key="priceFi" maxlength="50"></label></div>`;
       card.querySelectorAll('[data-key]').forEach((input) => { const key = input.dataset.key; if (input.type === 'checkbox') input.checked = Boolean(service[key]); else input.value = service[key] || ''; input.addEventListener('input', () => { service[key] = input.type === 'checkbox' ? input.checked : input.value; }); });
+      card.querySelector('.service-remove').addEventListener('click', () => { if (!window.confirm(`Remove “${service.en}” from the service list?`)) return; state.services = state.services.filter((item) => item !== service); renderServices(); });
       root.append(card);
     });
+    applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   }
   document.querySelector('[data-save="services"]').addEventListener('click', () => { persist(); savedMessage('services', 'Services saved in this browser.'); });
 
@@ -108,6 +163,7 @@
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'gallery-delete'; remove.textContent = 'Delete photo'; remove.addEventListener('click', () => { if (!window.confirm('Delete this gallery photo?')) return; galleryItems = galleryItems.filter((photo) => photo.id !== item.id); if (persistGallery()) { renderGallery(); galleryMessage('Photo deleted from the website gallery.'); } });
       actions.append(replaceLabel, save, remove); content.append(title, fields, actions); card.append(preview, content); root.append(card);
     });
+    applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   }
   function readImage(file, done) {
     if (!file) return;
@@ -133,18 +189,19 @@
     document.querySelector('#tab-removed-count').textContent = counts.removed;
     const queue = document.querySelector('#review-queue'); queue.replaceChildren();
     const visible = all.filter((item) => item.status === reviewView).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    if (!visible.length) { const empty = document.createElement('div'); empty.className = 'queue-empty'; empty.innerHTML = `<strong>${reviewView === 'pending' ? 'No reviews waiting.' : reviewView === 'approved' ? 'No published reviews yet.' : 'No denied reviews.'}</strong><p>New customer reviews will appear here before they go live.</p>`; queue.append(empty); return; }
+    if (!visible.length) { const empty = document.createElement('div'); empty.className = 'queue-empty'; empty.innerHTML = `<strong>${reviewView === 'pending' ? 'No reviews waiting.' : reviewView === 'approved' ? 'No published reviews yet.' : 'No denied reviews.'}</strong><p>New customer reviews will appear here before they go live.</p>`; queue.append(empty); applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en'); return; }
     visible.forEach((item) => {
       const article = document.createElement('article'); article.className = 'queue-item';
       const content = document.createElement('div'); const topline = document.createElement('div'); topline.className = 'queue-topline';
       const stars = document.createElement('span'); stars.className = 'stars'; stars.textContent = `${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}`;
-      const name = document.createElement('strong'); name.textContent = item.name; const date = document.createElement('time'); date.textContent = new Date(item.createdAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+      const name = document.createElement('strong'); name.textContent = item.name; const date = document.createElement('time'); date.textContent = new Date(item.createdAt).toLocaleDateString(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi-FI' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
       const comment = document.createElement('p'); comment.className = 'queue-comment'; comment.textContent = item.comment; topline.append(stars, name, date); content.append(topline, comment);
       const actions = document.createElement('div'); actions.className = 'queue-actions';
       if (reviewView !== 'removed') { const action = document.createElement('button'); action.className = `queue-action ${reviewView === 'pending' ? 'approve' : ''}`; action.textContent = reviewView === 'pending' ? 'Approve' : 'Unpublish'; action.addEventListener('click', () => updateReview(item.id, reviewView === 'pending' ? 'approved' : 'removed')); actions.append(action); }
       if (reviewView !== 'pending') { const deny = document.createElement('button'); deny.className = 'queue-action'; deny.textContent = reviewView === 'removed' ? 'Delete' : 'Deny'; deny.addEventListener('click', () => reviewView === 'removed' ? deleteReview(item.id) : updateReview(item.id, 'removed')); actions.append(deny); }
       article.append(content, actions); queue.append(article);
     });
+    applyAdminLanguage(localStorage.getItem('motocare-admin-language') === 'fi' ? 'fi' : 'en');
   }
   function updateReview(id, status) { localStorage.setItem(REVIEWS, JSON.stringify(readReviews().map((item) => item.id === id ? { ...item, status, reviewedAt: new Date().toISOString() } : item))); renderReviews(); }
   function deleteReview(id) { localStorage.setItem(REVIEWS, JSON.stringify(readReviews().filter((item) => item.id !== id))); renderReviews(); }

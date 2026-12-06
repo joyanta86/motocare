@@ -40,6 +40,7 @@
 - 2026-12-05: replaced the tire-only service list with six bilingual service descriptions and matching appointment choices; removed unconfirmed prices.
 - 2026-12-05: expanded the review desk into a prototype owner dashboard for offers, scrolling notices, editable/hidden services, contact and map details, and review approval/denial.
 - 2026-12-05: added a bilingual gallery using the three workshop photos in `Photos/` and an admin editor to add, replace, caption, or delete gallery images.
+- 2026-12-06: aligned the owner dashboard header with the main site's Motocare wordmark and moved it to the upper-right corner.
 
 ## Slop audit
 - Marketing homepage priorities: booking CTA is visible and repeated; six services are described and Oulu service area is explicit.

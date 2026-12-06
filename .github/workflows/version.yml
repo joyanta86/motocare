@@ -1,0 +1,33 @@
+name: Version every main update
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Create version tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Tag this update
+        shell: bash
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          version="v1.0.${RUN_NUMBER}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null 2>&1; then
+            echo "${version} already exists; skipping duplicate tag."
+            exit 0
+          fi
+          git tag -a "${version}" "${COMMIT_SHA}" -m "Motocare ${version}"
+          git push origin "${version}"

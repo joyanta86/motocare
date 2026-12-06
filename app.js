@@ -48,8 +48,10 @@
         const desc = document.createElement('p'); desc.dataset.copyEn = service.descEn; desc.dataset.copyFi = service.descFi; desc.textContent = service[`desc${language === 'fi' ? 'Fi' : 'En'}`] || service.descEn;
         main.append(title, desc);
         const tag = document.createElement('span'); tag.className = 'service-tag'; tag.dataset.copyEn = service.tagEn; tag.dataset.copyFi = service.tagFi; tag.textContent = language === 'fi' ? service.tagFi : service.tagEn;
+        const priceEn = service.priceEn || 'Ask for quote'; const priceFi = service.priceFi || 'Pyydä tarjous';
+        const price = document.createElement('strong'); price.className = /\d/.test(priceEn + priceFi) ? 'service-price' : 'service-price is-quote'; price.dataset.copyEn = priceEn; price.dataset.copyFi = priceFi; price.textContent = language === 'fi' ? priceFi : priceEn;
         const link = document.createElement('a'); link.className = 'row-arrow'; link.href = '#appointment'; link.setAttribute('aria-label', `Book ${service.en}`); link.textContent = '↗';
-        row.append(number, main, tag, link); return row;
+        row.append(number, main, tag, price, link); return row;
       }));
       const select = document.querySelector('#service');
       const options = services.map((service) => { const option = document.createElement('option'); option.value = service.en; option.dataset.copyEn = service.en; option.dataset.copyFi = service.fi; option.textContent = service[language] || service.en; return option; });
@@ -115,6 +117,13 @@
     }
   }
   applyAdminSettings();
+  document.querySelectorAll('.service-row').forEach((row) => {
+    if (row.querySelector('.service-price')) return;
+    const price = document.createElement('strong'); price.className = 'service-price is-quote';
+    price.dataset.copyEn = 'Ask for quote'; price.dataset.copyFi = 'Pyydä tarjous';
+    price.textContent = document.documentElement.lang === 'fi' ? price.dataset.copyFi : price.dataset.copyEn;
+    row.querySelector('.row-arrow')?.before(price);
+  });
 
   const today = new Date();
   const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
